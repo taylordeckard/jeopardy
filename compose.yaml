@@ -1,0 +1,43 @@
+# Deployed by doco-cd from the warbler repo, which also supplies the passwords
+# from 1Password. The website itself is built into warbler's Caddy image.
+name: jprdy
+
+services:
+  jprdy:
+    # The build workflow sets this tag. To undo a release, revert its commit.
+    image: ghcr.io/taylordeckard/jprdy-server:main
+    container_name: jprdy
+    restart: unless-stopped
+    environment:
+      PG_HOST: db
+      PG_PASSWORD: ${DB_PASSWORD:?set in 1Password}
+      SESSION_PASSWORD: ${SESSION_PASSWORD:?set in 1Password, at least 32 characters}
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [web, default]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+
+  db:
+    image: postgres:18.7-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: jeopardy
+      POSTGRES_DB: jeopardy
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set in 1Password}
+    volumes:
+      - ${DATA_DIR:-/data/jprdy}/postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "jeopardy", "-h", "127.0.0.1"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+
+networks:
+  web:
+    external: true

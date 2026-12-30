@@ -1,2 +1,3 @@
-export const SOCKET_URL = 'wss://www.taylordeckard.me/jprdy/api/';
+const wsProtocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
+export const SOCKET_URL = `${wsProtocol}://${window.location.host}/jprdy/api/`;
 export const BASE_URL = '/jprdy/api';

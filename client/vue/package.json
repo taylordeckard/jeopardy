@@ -20,7 +20,7 @@
     "@vue/cli-plugin-eslint": "^3.0.0-rc.10",
     "@vue/cli-service": "^3.0.0-rc.10",
     "@vue/eslint-config-airbnb": "^3.0.0-rc.10",
-    "node-sass": "^4.9.2",
+    "sass": "^1.32.13",
     "sass-loader": "^7.1.0",
     "style-loader": "^0.21.0",
     "vue-template-compiler": "^2.5.16"

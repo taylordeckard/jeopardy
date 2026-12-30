@@ -1,0 +1,50 @@
+name: server
+
+on:
+  push:
+    branches: [master]
+    paths: [server/**, .github/workflows/server.yaml]
+  pull_request:
+    paths: [server/**, compose.yaml, .github/workflows/server.yaml]
+  workflow_dispatch:
+
+permissions:
+  contents: write # records the released version in compose.yaml
+  packages: write
+
+concurrency:
+  group: server-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  IMAGE: ghcr.io/taylordeckard/jprdy-server
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        run: docker build -t "$IMAGE:$GITHUB_SHA" server
+      - name: Test with an empty database
+        run: server/test-image.sh "$IMAGE:$GITHUB_SHA"
+      - name: Log in to GHCR
+        if: github.ref == 'refs/heads/master'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # doco-cd deploys when git changes, so the new version has to be in git.
+      - name: Release
+        if: github.ref == 'refs/heads/master'
+        run: |
+          docker push "$IMAGE:$GITHUB_SHA"
+          sed -i -E "s#(image: $IMAGE):.*#\1:$GITHUB_SHA#" compose.yaml
+          grep -q "image: $IMAGE:$GITHUB_SHA" compose.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Release $GITHUB_SHA" compose.yaml
+          git pull --rebase origin master
+          git push origin HEAD:master

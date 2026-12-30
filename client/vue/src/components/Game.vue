@@ -121,7 +121,7 @@ export default {
 <style scoped lang="scss">
 @import '../assets/variables.scss';
 .players-bar {
-  @include flex-center-horizontal
+  @include flex-center-horizontal;
   position: fixed;
   bottom: $base-spacing;
   width: 100%;
