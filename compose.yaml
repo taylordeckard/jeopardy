@@ -5,7 +5,7 @@ name: jprdy
 services:
   jprdy:
     # The build workflow sets this tag. To undo a release, revert its commit.
-    image: ghcr.io/taylordeckard/jprdy-server:main
+    image: ghcr.io/taylordeckard/jprdy-server:f685a1d9d96be46fa40ce84e5239edfeff69f7b1
     container_name: jprdy
     restart: unless-stopped
     environment:
